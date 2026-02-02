@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="node_modules/chart.js/dist/chart.umd.js"></script>
+  <script src="node_modules/jalaali-js/dist/jalaali.js"></script>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2b7cff">
+</head>
+<body class="light">
+
+  <nav>
+    <button onclick="showSection('settings')">⚙️ تنظیمات</button>
+    <button onclick="showSection('analysis')">📊 تحلیل‌ها</button>
+    <button onclick="showSection('reports')">📄 گزارش‌ها</button>
+    <button onclick="showSection('dashboard')">🏠 داشبورد</button>
+  </nav>
+
+  <main>
+    <!-- ====== داشبورد ====== -->
+    <section id="dashboard" class="section active">
+      <h2>📊 داشبورد هفتگی</h2>
+      <div id="currentTimeContainer">
+        <div id="currentTime"></div>
+        <div id="currentDate"></div>
+      </div>
+
+      <div class="rule">
+        <label>A + B ≥ 72 ساعت</label>
+        <progress id="rule1Bar" value="0" max="72"></progress>
+        <span id="rule1Text">0 / 72</span>
+      </div>
+      <div class="rule">
+        <label>A ≤ B</label>
+        <progress id="rule2Bar" value="0" max="100"></progress>
+        <span id="rule2Text">0%</span>
+      </div>
+      <div class="rule">
+        <label>2A ≤ B</label>
+        <progress id="rule2aBar" value="0" max="100"></progress>
+        <span id="rule2aText">0%</span>
+      </div>
+      <div class="rule">
+        <label>β ≥ α</label>
+        <progress id="rule3Bar" value="0" max="100"></progress>
+        <span id="rule3Text">0%</span>
+      </div>
+      <div class="rule">
+        <label>X + Y ≥ 800</label>
+        <progress id="rule4Bar" value="0" max="800"></progress>
+        <span id="rule4Text">0 / 800</span>
+      </div>
+      <div class="rule">
+        <label>X + Y ≥ 1200</label>
+        <progress id="rule4aBar" value="0" max="1200"></progress>
+        <span id="rule4aText">0 / 1200</span>
+      </div>
+    </section>
+
+    <!-- ====== گزارش‌ها ====== -->
+    <section id="reports" class="section">
+      <h2>📄 ثبت گزارش جدید</h2>
+      <form id="reportForm">
+        <label>درس: <input type="text" id="lesson" required></label>
+        <label>تاریخ: <input type="date" id="date" required></label>
+        <label>تست استاد (X): <input type="number" id="X" min="0" required></label>
+        <label>تست خودت (Y): <input type="number" id="Y" min="0" required></label>
+        <label>زمان آموزش (A دقیقه): <input type="number" id="A" min="0" required></label>
+        <label>زمان شخصی (B دقیقه): <input type="number" id="B" min="0" required></label>
+        <label>مرور (α دقیقه): <input type="number" id="alpha" min="0" required></label>
+        <label>تمرین/تست (β دقیقه): <input type="number" id="beta" min="0" required></label>
+        <label>توضیحات: <input type="text" id="notes"></label>
+        <button type="submit">ثبت گزارش</button>
+      </form>
+
+      <h2>📄 نمایش گزارش‌ها</h2>
+      <div class="filters">
+        <input type="text" id="filterLesson" placeholder="فیلتر درس">
+        <label>از تاریخ: <input type="date" id="filterFrom"></label>
+        <label>تا تاریخ: <input type="date" id="filterTo"></label>
+        <button id="applyFilter">اعمال فیلتر</button>
+        <button id="clearFilter">پاک کردن فیلتر</button>
+      </div>
+      <table id="reportsTable">
+        <thead>
+          <tr>
+            <th>درس</th>
+            <th>تاریخ</th>
+            <th>X</th>
+            <th>Y</th>
+            <th>A</th>
+            <th>B</th>
+            <th>α</th>
+            <th>β</th>
+            <th>توضیحات</th>
+            <th>حذف</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- ====== تحلیل و نمودارها ====== -->
+    <section id="analysis" class="section">
+      <h2>📊 نمودار تست‌ها</h2>
+      <div class="chartFilters">
+        <label>درس: 
+          <select id="chartLesson">
+            <option value="">همه دروس</option>
+          </select>
+        </label>
+        <label>از تاریخ: <input type="date" id="chartFrom"></label>
+        <label>تا تاریخ: <input type="date" id="chartTo"></label>
+        <label>نوع تست:
+          <select id="chartTestType">
+            <option value="Y">فقط Y</option>
+            <option value="X+Y" selected>X+Y</option>
+          </select>
+        </label>
+        <button id="updateTestChart">اعمال فیلتر</button>
+      </div>
+      <canvas id="testsChart" width="400" height="200"></canvas>
+
+      <h2>📊 نمودار زمان مطالعه</h2>
+      <div class="chartFilters">
+        <label>درس:
+          <select id="timeLesson">
+            <option value="">همه دروس</option>
+          </select>
+        </label>
+        <label>از تاریخ: <input type="date" id="timeFrom"></label>
+        <label>تا تاریخ: <input type="date" id="timeTo"></label>
+        <label>نوع زمان:
+          <select id="chartTimeType">
+            <option value="B">B</option>
+            <option value="A+B" selected>A+B</option>
+          </select>
+        </label>
+        <button id="updateTimeChart">اعمال فیلتر</button>
+      </div>
+      <canvas id="timeChart" width="400" height="200"></canvas>
+    </section>
+
+    <!-- ====== تنظیمات ====== -->
+    <section id="settings" class="section">
+      <h2>⚙️ تنظیمات</h2>
+      <button id="toggleTheme">🌙 حالت شب/روشن</button>
+      <button id="backupData">💾 بکاپ داده‌ها</button>
+      <button id="restoreData">📂 ریستور داده‌ها</button>
+      <button id="resetData">🔄 ریست کل داده‌ها</button>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
