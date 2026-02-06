@@ -143,7 +143,7 @@ function updateDashboard() {
 // ===== تاریخ و ساعت زنده =====
 function updateTime() {
   const now = new Date();
-  const formatted = now.toLocaleString("fa-IR",{hour12:false});
+  const formatted = now.toLocaleString("en-IR",{hour12:false});
   document.getElementById("currentTime").textContent = formatted;
 }
 setInterval(updateTime,1000);
@@ -349,3 +349,4 @@ function refreshChartsAndDropdowns() {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js');
 }
+
